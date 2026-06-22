@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../GapShap.Application/GapShap.Application.csproj" />
+  <Project Path="../GapShap.Domain/GapShap.Domain.csproj" />
+  <Project Path="../GapShap.Infrastructure/GapShap.Infrastructure.csproj" />
+  <Project Path="GapShap_API.csproj" />
+</Solution>
