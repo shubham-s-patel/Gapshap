@@ -1,0 +1,15 @@
+<div class="conversation-panel">
+  <h2 class="conversation-title">{{ title() }}</h2>
+  <div class="conversation-content">
+    <!-- Conversation content will be displayed here -->
+  </div>
+
+  <div class="conversation-input">
+    <!-- Conversation input will be displayed here ghf -->
+    <input
+      type="text"
+      placeholder="Type a message..."
+      (keydown.enter)="sendMessage($event.target.value); $event.target.value = ''"
+    />
+  </div>
+</div>

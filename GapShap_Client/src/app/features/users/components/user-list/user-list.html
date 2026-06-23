@@ -1,0 +1,8 @@
+<ul class="user-list">
+  @for (user of users(); track $index) {
+    <li (click)="onUserCardClick(user)">
+      <img class="user-avatar" src="/ava.png" alt="{{ user.name }}'s avatar" />
+      {{ user.name }}
+    </li>
+  }
+</ul>
