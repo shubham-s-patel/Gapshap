@@ -22,11 +22,11 @@ namespace GapShap_API.Hubs
             // ye abhi sbko message broadcat kr dega, ye bhi rehega pr esa bnao ki kisi ek user ko sirf bhej ske
         }
 
-        public async Task SendMessage(string userId,string message)
-        {
-            await Clients.User(userId)
-                    .SendAsync("ReceiveMessage", message);
-        }
+        //public async Task SendMessage(string userId,string message)
+        //{
+        //    await Clients.User(userId)
+        //            .SendAsync("ReceiveMessage", message);
+        //}
 
     }
 }
