@@ -1,16 +1,44 @@
+using GapShap.Domain.Entities;
+using GapShap_API.Consumer;
 using GapShap_API.Hubs;
+using MassTransit;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+const string angularCors = "AllowAngularDevClient";
+builder.Services.AddCors(options =>
+{
+	options.AddPolicy(angularCors, policy =>
+	{
+		// REMOVED THE TRAILING SLASH
+		policy.WithOrigins("http://localhost:4200")
+			  .AllowAnyHeader()
+			  .AllowAnyMethod()
+			  .AllowCredentials();
+	});
+});
 
 builder.Services.AddSignalR();
 
+builder.Services.AddMassTransit(x =>
+{
+	x.AddConsumer<ChatMessageConsumer>();
+	x.UsingRabbitMq((context, cgf) =>
+	{
+		cgf.Host("localhost", "/", h =>
+		{
+			h.Username("guest");
+			h.Password("guest");
+		});
+
+		cgf.ConfigureEndpoints(context);
+	});
+});
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
 	app.MapOpenApi();
@@ -18,26 +46,17 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-	"Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+// CRITICAL FIX: The CORS middleware MUST be injected into the pipeline here.
+app.UseCors(angularCors);
 
-app.MapGet("/weatherforecast", () =>
-{
-	var forecast = Enumerable.Range(1, 5).Select(index =>
-		new WeatherForecast
-		(
-			DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-			Random.Shared.Next(-20, 55),
-			summaries[Random.Shared.Next(summaries.Length)]
-		))
-		.ToArray();
-	return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapHub<ChatHub>("/chatHub").RequireCors(angularCors);
 
-app.MapHub<ChatHub>("/chatHub");
+app.MapPost("/api/chat", async (ChatMessageSent msg, IPublishEndpoint publishEndPoint) =>
+{
+	await publishEndPoint.Publish(msg);
+	return Results.Accepted();
+});
+
 app.Run();
 
 internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
